@@ -1,6 +1,6 @@
 export type Role = "Admin" | "HOD" | "Professor";
 export type Status = "Not marked" | "Started" | "Completed" | "Cancelled";
-export type Slot = { id: string; school: string; program: string; subject: string; type: "Lecture" | "Lab"; day: number; start: string; room: string; teacher: string };
+export type Slot = { id: string; school: string; program: string; subject: string; type: "Lecture" | "Lab"; day: number; date?: string; start: string; end?: string; room: string; teacher: string };
 export type Room = { code: string; name: string; building: string };
 export type User = { name: string; role: Role; school: string; dean?: boolean };
 export type Item = { id: string; kind: "Holiday" | "Event" | "Exam"; date: string; title: string; info: string };

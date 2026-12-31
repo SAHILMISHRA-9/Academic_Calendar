@@ -3,6 +3,8 @@ import { useState } from "react";
 import { PERIODS, TERM } from "@/lib/data";
 import { DAYS, group, sessions, uniq, useStore } from "@/lib/store";
 import type { Item, Role, Slot, User } from "@/lib/types";
+import AuditPage from "../common/AuditPage";
+import EventsPage from "../common/EventsPage";
 import { Table } from "../shared/ui";
 
 const blank = { school: "", program: "", subject: "", type: "Lecture", day: "1", start: "09:00", room: "", teacher: "" };
@@ -70,9 +72,9 @@ export default function Admin({ tab }: { tab: string }) {
   const { data, update, reset } = useStore();
   const [u, setU] = useState<User>({ name: "", role: "Professor", school: "" });
   if (tab === "Upload") return <Upload />;
-  if (tab === "Events") return <Items kinds={["Event", "Holiday"]} />;
+  if (tab === "Events") return <EventsPage />;
   if (tab === "Exams") return <Items kinds={["Exam"]} />;
-  if (tab === "Audit") return <Table head={["When", "Who", "Action"]} rows={data.audit.map(a => [a.time, a.by, a.text])} />;
+  if (tab === "Audit") return <AuditPage />;
   if (tab === "Colleges") return <Table head={["College / school", "Weekly classes", "Faculty"]} rows={Object.entries(group(data.slots, s => s.school)).map(([k, v]) => [k, v.length, uniq(v.map(s => s.teacher)).join(", ")])} />;
   if (tab === "Users") return <>
     <div className="panel"><input placeholder="Name" aria-label="Name" value={u.name} onChange={e => setU({ ...u, name: e.target.value })} />
