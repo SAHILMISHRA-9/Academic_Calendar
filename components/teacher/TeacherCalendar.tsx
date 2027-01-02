@@ -1,5 +1,6 @@
 "use client";
 
+import { dm } from "@/lib/store";
 import { useState } from "react";
 import { PERIODS, TERM } from "@/lib/data";
 import {
@@ -26,12 +27,7 @@ const classInfo = (program: string) => {
 
 const VIEWS = ["Week", "Day", "Month", "Lab timetable"];
 const monday = (d: string) => add(d, -((weekday(d) + 6) % 7));
-const short = (d: string) =>
-  new Date(d).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
+const short = (d: string) => dm(d);
 const shiftMonth = (d: string, n: number) =>
   new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1 + n, 1))
     .toISOString()

@@ -1,4 +1,5 @@
 "use client";
+import { dmy } from "@/lib/store";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
@@ -112,7 +113,7 @@ export default function Exams() {
           <h2>Academic Exams</h2>
           <p>
             University calendar · {exams.length} scheduled exams · Today is{" "}
-            {today}
+            {dmy(today)}
           </p>
         </div>
         <div>
@@ -189,11 +190,11 @@ export default function Exams() {
                   <b>{i.title}</b>
                 </td>
                 <td className="ex-mono">
-                  {i.date}
+                  {dmy(i.date)}
                   <small>{dayOf(i.date)}</small>
                 </td>
                 <td className="ex-mono">
-                  {endOf(i)}
+                  {dmy(endOf(i))}
                   <small>{dayOf(endOf(i))}</small>
                 </td>
                 <td className="ex-mono">All day</td>

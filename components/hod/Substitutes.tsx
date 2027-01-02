@@ -1,4 +1,5 @@
 "use client";
+import { dm, dmy } from "@/lib/store";
 import { useEffect, useState } from "react";
 import { PERIODS } from "@/lib/data";
 import { add, DAYS, iso, sessions, uniq, useStore, weekday } from "@/lib/store";
@@ -190,7 +191,7 @@ export default function Substitutes() {
         <div>
           <h2>Substitutes</h2>
           <p>
-            {DAYS[weekday(date)]}, {date}
+            {DAYS[weekday(date)]}, {dmy(date)}
           </p>
         </div>
         <div className="tc-box">
@@ -244,11 +245,7 @@ export default function Substitutes() {
             onClick={() => setDate(d)}
           >
             {DAYS[weekday(d)]}{" "}
-            {new Date(d).toLocaleDateString("en-GB", {
-              day: "numeric",
-              month: "short",
-              timeZone: "UTC",
-            })}
+            {dm(d)}
           </button>
         ))}
       </div>

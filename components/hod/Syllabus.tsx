@@ -1,5 +1,6 @@
 "use client";
 
+import { dm, dmy } from "@/lib/store";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TERM } from "@/lib/data";
 import { add, DAYS, group, sessions, uniq, useStore } from "@/lib/store";
@@ -188,7 +189,7 @@ function buildWeeks(list: Session[], today: string): WeekDelivery[] {
     if (inWeek.length > 0 || weeks.length < 4) {
       weeks.push({
         week: `Week ${index}`,
-        range: `${cursor.slice(5)} – ${weekEnd.slice(5)}`,
+        range: `${dm(cursor)} – ${dm(weekEnd)}`,
         planned: inWeek.length,
         actual: inWeek.filter((s) => s.status === "Completed").length,
       });
@@ -232,7 +233,7 @@ function buildCourseSummary(list: Session[], today: string): CourseSummary {
     (s) => s.on < today && s.status === "Not marked",
   ).length;
   const note = pendingReq
-    ? `Pending ${pendingReq.request!.action.toLowerCase()} request on ${pendingReq.on}${latestDone?.topic ? ` · Last covered: ${latestDone.topic}` : ""}.`
+    ? `Pending ${pendingReq.request!.action.toLowerCase()} request on ${dmy(pendingReq.on)}${latestDone?.topic ? ` · Last covered: ${latestDone.topic}` : ""}.`
     : latestDone?.topic
       ? `Latest logged topic: ${latestDone.topic}.${missedPast ? ` ${missedPast} earlier session(s) still unmarked.` : ""}`
       : missedPast
