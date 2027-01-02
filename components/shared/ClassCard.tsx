@@ -1,4 +1,5 @@
 "use client";
+import { dmy } from "@/lib/store";
 import { useState } from "react";
 import { TERM, PERIODS } from "@/lib/data";
 import {
@@ -284,7 +285,7 @@ export function ClassCard({
         {s.sub && " (substitute)"}
       </div>
       <small>
-        {!readOnly && `${s.on} · ${s.at} · `}
+        {!readOnly && `${dmy(s.on)} · ${s.at} · `}
         {event ? `Venue: ${event.venue}` : `Room ${s.room}`}
         {event?.agenda && ` · Agenda: ${event.agenda}`}
         <br />● {s.status}

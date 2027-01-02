@@ -146,7 +146,7 @@ export function validateSlotSchedule(
       (i) => i.kind === "Holiday" && i.date === candidate.date,
     );
     if (holiday) {
-      return `Cannot schedule on ${candidate.date}: University holiday (${holiday.title}).`;
+      return `Cannot schedule on ${dmy(candidate.date)}: University holiday (${holiday.title}).`;
     }
 
     const daySessions = sessions(d, candidate.date, candidate.date).filter(
@@ -162,13 +162,13 @@ export function validateSlotSchedule(
         existing.school === candidate.school &&
         existing.program === candidate.program
       ) {
-        return `Class conflict: ${candidate.program} already has ${existing.subject} on ${candidate.date} at ${existing.at}–${existingEnd}.`;
+        return `Class conflict: ${candidate.program} already has ${existing.subject} on ${dmy(candidate.date)} at ${existing.at}–${existingEnd}.`;
       }
       if (existing.who === candidate.teacher) {
-        return `Teacher conflict: ${candidate.teacher} is already teaching ${existing.subject} (${existing.program}) on ${candidate.date} at ${existing.at}–${existingEnd}.`;
+        return `Teacher conflict: ${candidate.teacher} is already teaching ${existing.subject} (${existing.program}) on ${dmy(candidate.date)} at ${existing.at}–${existingEnd}.`;
       }
       if (existing.room === candidate.room) {
-        return `Slot occupied: Room ${candidate.room} is already booked for ${existing.subject} (${existing.who}) on ${candidate.date} at ${existing.at}–${existingEnd}.`;
+        return `Slot occupied: Room ${candidate.room} is already booked for ${existing.subject} (${existing.who}) on ${dmy(candidate.date)} at ${existing.at}–${existingEnd}.`;
       }
     }
     return null;
@@ -186,7 +186,7 @@ export function validateSlotSchedule(
       !overlapsTime(candidate.start, candidate.end, existing.start, existingEnd)
     )
       continue;
-    const dateTag = existing.date ? ` on ${existing.date}` : "";
+    const dateTag = existing.date ? ` on ${dmy(existing.date)}` : "";
     if (
       existing.school === candidate.school &&
       existing.program === candidate.program
@@ -293,7 +293,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const next: Data = structuredClone(old!);
       fn(next);
       next.audit.unshift({
-        time: new Date().toLocaleString(),
+        time: new Date().toLocaleString("en-GB"),
         by: user.name,
         text,
       });
@@ -316,3 +316,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     </Store.Provider>
   );
 }
+
+// Dates are stored as year-month-day. These are only for showing them.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// "2027-01-12" -> "12 Jan"
+export const dm = (d: string) =>
+  d ? `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]}` : "";
+
+// "2027-01-12" -> "12 Jan 2027"
+export const dmy = (d: string) => (d ? `${dm(d)} ${d.slice(0, 4)}` : "");
+
+/** Rewrites any stored date inside a sentence. */
+export const showDates = (text: string) =>
+  text
+    .replace(/\d{4}-\d{2}-\d{2}/g, (d) => dmy(d))
+    .replace(/(\d{2})\/(\d{2})\/(\d{4})/g, (_, day, month, year) => dmy(`${year}-${month}-${day}`));

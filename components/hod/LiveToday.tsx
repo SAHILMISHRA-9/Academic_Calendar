@@ -1,4 +1,5 @@
 "use client";
+import { dmy } from "@/lib/store";
 import { useState } from "react";
 import { PERIODS, TERM } from "@/lib/data";
 import { DAYS, sessions, useStore, weekday } from "@/lib/store";
@@ -38,7 +39,7 @@ export default function LiveToday() {
         <div>
           <h2>Live today</h2>
           <p>
-            {DAYS[weekday(today)]}, {today}
+            {DAYS[weekday(today)]}, {dmy(today)}
           </p>
         </div>
         <div className="tc-box">
