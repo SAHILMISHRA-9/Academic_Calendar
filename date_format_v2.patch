@@ -1,0 +1,439 @@
+diff --git a/components/common/Attendance.tsx b/components/common/Attendance.tsx
+index 98b67fb..6f551fb 100644
+--- a/components/common/Attendance.tsx
++++ b/components/common/Attendance.tsx
+@@ -1,5 +1,6 @@
+ "use client";
+ 
++import { dmy, showDates } from "@/lib/store";
+ import { useEffect, useMemo, useRef, useState } from "react";
+ import { add, group, sessions, uniq, useStore } from "@/lib/store";
+ import type { Session } from "@/lib/types";
+@@ -57,8 +58,8 @@ function BreakdownCard({
+             const tone = statusTone(p);
+             return (
+               <div className="syl-chart-row" key={k}>
+-                <span className="syl-chart-key" title={k}>
+-                  {k}
++                <span className="syl-chart-key" title={showDates(k)}>
++                  {showDates(k)}
+                 </span>
+                 <div className="syl-chart-track">
+                   <div
+@@ -209,8 +210,8 @@ export default function Attendance() {
+         <div className="syl-title-wrap">
+           <h2 className="syl-title">Attendance</h2>
+           <p className="syl-subtitle">
+-            {scopeLabel} · <span className="syl-mono">{from}</span> to{" "}
+-            <span className="syl-mono">{to}</span>
++            {scopeLabel} · <span className="syl-mono">{dmy(from)}</span> to{" "}
++            <span className="syl-mono">{dmy(to)}</span>
+           </p>
+         </div>
+         <div className="syl-header-actions">
+diff --git a/components/common/AuditPage.tsx b/components/common/AuditPage.tsx
+index bec38f1..de3661b 100644
+--- a/components/common/AuditPage.tsx
++++ b/components/common/AuditPage.tsx
+@@ -1,5 +1,6 @@
+ "use client";
+ 
++import { showDates } from "@/lib/store";
+ import { useEffect, useMemo, useRef, useState } from "react";
+ import { uniq, useStore } from "@/lib/store";
+ import "../hod/Syllabus.css";
+@@ -213,10 +214,10 @@ export default function AuditPage() {
+       const { status, statusLabel } = parseStatus(entry.text);
+       return {
+         index: idx,
+-        title: cleanDisplayTitle(entry.text),
++        title: showDates(cleanDisplayTitle(entry.text)),
+         category,
+         department,
+-        date: entry.time,
++        date: showDates(entry.time),
+         assignedBy: entry.by,
+         assignedRole: userMaps.roleMap[entry.by] ?? "Staff",
+         status,
+diff --git a/components/common/EventsPage.tsx b/components/common/EventsPage.tsx
+index 0b20c3b..64b3e03 100644
+--- a/components/common/EventsPage.tsx
++++ b/components/common/EventsPage.tsx
+@@ -1,5 +1,6 @@
+ "use client";
+ 
++import { dmy } from "@/lib/store";
+ import { useEffect, useMemo, useRef, useState } from "react";
+ import { DAYS, useStore, weekday } from "@/lib/store";
+ import type { Item } from "@/lib/types";
+@@ -183,6 +184,7 @@ export default function EventsPage() {
+         e.title.toLowerCase().includes(q) ||
+         e.info.toLowerCase().includes(q) ||
+         e.date.includes(q) ||
++        dmy(e.date).includes(q) ||
+         e.kind.toLowerCase().includes(q);
+       return matchCategory && matchStatus && matchQuery;
+     });
+@@ -304,7 +306,7 @@ export default function EventsPage() {
+           <p className="syl-subtitle">
+             University calendar ·{" "}
+             <span className="syl-mono">{events.length}</span> scheduled events
+-            &amp; holidays · Today is <span className="syl-mono">{today}</span>
++            &amp; holidays · Today is <span className="syl-mono">{dmy(today)}</span>
+           </p>
+         </div>
+         <div className="syl-header-actions">
+@@ -583,7 +585,7 @@ export default function EventsPage() {
+                           )}
+                         </td>
+                         <td>
+-                          <span className="syl-mono">{item.date}</span>
++                          <span className="syl-mono">{dmy(item.date)}</span>
+                           <span className="syl-subj-meta">
+                             {item.weekdayLabel}
+                           </span>
+@@ -841,7 +843,7 @@ export default function EventsPage() {
+                   Delete {deleteTarget.kind}
+                 </h2>
+                 <p className="syl-drawer-sub">
+-                  {deleteTarget.date} · {deleteTarget.title}
++                  {dmy(deleteTarget.date)} · {deleteTarget.title}
+                 </p>
+               </div>
+               <button
+@@ -868,7 +870,7 @@ export default function EventsPage() {
+               <div className="syl-detail-box">
+                 Are you sure you want to remove{" "}
+                 <strong>{deleteTarget.title}</strong> on{" "}
+-                <span className="syl-mono">{deleteTarget.date}</span>?
++                <span className="syl-mono">{dmy(deleteTarget.date)}</span>?
+               </div>
+             </div>
+             <footer className="syl-drawer-foot">
+diff --git a/components/common/Exams.tsx b/components/common/Exams.tsx
+index 1230a04..f327748 100644
+--- a/components/common/Exams.tsx
++++ b/components/common/Exams.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { dmy } from "@/lib/store";
+ import { useState } from "react";
+ import { useStore } from "@/lib/store";
+ import type { Item } from "@/lib/types";
+@@ -112,7 +113,7 @@ export default function Exams() {
+           <h2>Academic Exams</h2>
+           <p>
+             University calendar · {exams.length} scheduled exams · Today is{" "}
+-            {today}
++            {dmy(today)}
+           </p>
+         </div>
+         <div>
+@@ -189,11 +190,11 @@ export default function Exams() {
+                   <b>{i.title}</b>
+                 </td>
+                 <td className="ex-mono">
+-                  {i.date}
++                  {dmy(i.date)}
+                   <small>{dayOf(i.date)}</small>
+                 </td>
+                 <td className="ex-mono">
+-                  {endOf(i)}
++                  {dmy(endOf(i))}
+                   <small>{dayOf(endOf(i))}</small>
+                 </td>
+                 <td className="ex-mono">All day</td>
+diff --git a/components/common/Timetable.tsx b/components/common/Timetable.tsx
+index 948fb1e..4e5953e 100644
+--- a/components/common/Timetable.tsx
++++ b/components/common/Timetable.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { dm, dmy } from "@/lib/store";
+ import { useEffect, useMemo, useState, type CSSProperties } from "react";
+ import { PERIODS, TERM } from "@/lib/data";
+ import {
+@@ -306,7 +307,7 @@ export default function Timetable() {
+     setSaving(true);
+     setFormError("");
+     const whenLabel = payloadSlot.date
+-      ? `${payloadSlot.date} (${DAYS[payloadSlot.day]})`
++      ? `${dmy(payloadSlot.date)} (${DAYS[payloadSlot.day]})`
+       : `${DAYS[payloadSlot.day]} (weekly)`;
+ 
+     if (modal.mode === "create") {
+@@ -349,7 +350,7 @@ export default function Timetable() {
+     if (saving) return;
+     setSaving(true);
+     const whenLabel = slot.date
+-      ? `${slot.date} (${DAYS[slot.day]})`
++      ? `${dmy(slot.date)} (${DAYS[slot.day]})`
+       : DAYS[slot.day];
+     update(
+       `Deleted ${slot.subject} (${slot.program}), ${whenLabel} ${slot.start}`,
+@@ -412,7 +413,7 @@ export default function Timetable() {
+           >
+             ‹
+           </button>
+-          <b> Week of {week} </b>
++          <b> Week of {dmy(week)} </b>
+           <button
+             onClick={() => {
+               setWeek(add(week, 7));
+@@ -532,7 +533,7 @@ export default function Timetable() {
+                   <th key={d} className={d === today ? "today" : ""}>
+                     {DAYS[weekday(d)]}
+                     <br />
+-                    <small>{d.slice(5)}</small>
++                    <small>{dm(d)}</small>
+                   </th>
+                 ))}
+               </tr>
+@@ -686,7 +687,7 @@ export default function Timetable() {
+                     <th key={d} className={d === today ? "today" : ""}>
+                       {DAYS[weekday(d)]}
+                       <br />
+-                      <small>{d.slice(5)}</small>
++                      <small>{dm(d)}</small>
+                       {holidayItem && (
+                         <>
+                           <br />
+@@ -861,7 +862,7 @@ export default function Timetable() {
+                       </small>
+                       <span>
+                         {modal.slot.date
+-                          ? `${modal.slot.date} (${DAYS[modal.slot.day]})`
++                          ? `${dmy(modal.slot.date)} (${DAYS[modal.slot.day]})`
+                           : DAYS[modal.slot.day]}{" "}
+                         · {modal.slot.start}–
+                         {modal.slot.end && modal.slot.end > modal.slot.start
+diff --git a/components/hod/Approvals.tsx b/components/hod/Approvals.tsx
+index 2969e74..867d7a3 100644
+--- a/components/hod/Approvals.tsx
++++ b/components/hod/Approvals.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { dm } from "@/lib/store";
+ import { useState } from "react";
+ import type { Session } from "@/lib/types";
+ 
+@@ -9,7 +10,7 @@ type Props = {
+ };
+ 
+ const when = (date: string, time: string) =>
+-  `${new Date(date + "T00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}, ${time}`;
++  `${dm(date)}, ${time}`;
+ 
+ const initials = (name: string) =>
+   name
+diff --git a/components/hod/LiveToday.tsx b/components/hod/LiveToday.tsx
+index 0b33ac4..cbff1b6 100644
+--- a/components/hod/LiveToday.tsx
++++ b/components/hod/LiveToday.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { dmy } from "@/lib/store";
+ import { useState } from "react";
+ import { PERIODS, TERM } from "@/lib/data";
+ import { DAYS, sessions, useStore, weekday } from "@/lib/store";
+@@ -38,7 +39,7 @@ export default function LiveToday() {
+         <div>
+           <h2>Live today</h2>
+           <p>
+-            {DAYS[weekday(today)]}, {today}
++            {DAYS[weekday(today)]}, {dmy(today)}
+           </p>
+         </div>
+         <div className="tc-box">
+diff --git a/components/hod/Substitutes.tsx b/components/hod/Substitutes.tsx
+index 9737474..318789b 100644
+--- a/components/hod/Substitutes.tsx
++++ b/components/hod/Substitutes.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { dm, dmy } from "@/lib/store";
+ import { useEffect, useState } from "react";
+ import { PERIODS } from "@/lib/data";
+ import { add, DAYS, iso, sessions, uniq, useStore, weekday } from "@/lib/store";
+@@ -190,7 +191,7 @@ export default function Substitutes() {
+         <div>
+           <h2>Substitutes</h2>
+           <p>
+-            {DAYS[weekday(date)]}, {date}
++            {DAYS[weekday(date)]}, {dmy(date)}
+           </p>
+         </div>
+         <div className="tc-box">
+@@ -244,11 +245,7 @@ export default function Substitutes() {
+             onClick={() => setDate(d)}
+           >
+             {DAYS[weekday(d)]}{" "}
+-            {new Date(d).toLocaleDateString("en-GB", {
+-              day: "numeric",
+-              month: "short",
+-              timeZone: "UTC",
+-            })}
++            {dm(d)}
+           </button>
+         ))}
+       </div>
+diff --git a/components/hod/Syllabus.tsx b/components/hod/Syllabus.tsx
+index 726924c..6ad64e9 100644
+--- a/components/hod/Syllabus.tsx
++++ b/components/hod/Syllabus.tsx
+@@ -1,5 +1,6 @@
+ "use client";
+ 
++import { dm, dmy } from "@/lib/store";
+ import { useEffect, useMemo, useRef, useState } from "react";
+ import { TERM } from "@/lib/data";
+ import { add, DAYS, group, sessions, uniq, useStore } from "@/lib/store";
+@@ -188,7 +189,7 @@ function buildWeeks(list: Session[], today: string): WeekDelivery[] {
+     if (inWeek.length > 0 || weeks.length < 4) {
+       weeks.push({
+         week: `Week ${index}`,
+-        range: `${cursor.slice(5)} – ${weekEnd.slice(5)}`,
++        range: `${dm(cursor)} – ${dm(weekEnd)}`,
+         planned: inWeek.length,
+         actual: inWeek.filter((s) => s.status === "Completed").length,
+       });
+@@ -232,7 +233,7 @@ function buildCourseSummary(list: Session[], today: string): CourseSummary {
+     (s) => s.on < today && s.status === "Not marked",
+   ).length;
+   const note = pendingReq
+-    ? `Pending ${pendingReq.request!.action.toLowerCase()} request on ${pendingReq.on}${latestDone?.topic ? ` · Last covered: ${latestDone.topic}` : ""}.`
++    ? `Pending ${pendingReq.request!.action.toLowerCase()} request on ${dmy(pendingReq.on)}${latestDone?.topic ? ` · Last covered: ${latestDone.topic}` : ""}.`
+     : latestDone?.topic
+       ? `Latest logged topic: ${latestDone.topic}.${missedPast ? ` ${missedPast} earlier session(s) still unmarked.` : ""}`
+       : missedPast
+diff --git a/components/shared/ClassCard.tsx b/components/shared/ClassCard.tsx
+index aca20f0..2c86a88 100644
+--- a/components/shared/ClassCard.tsx
++++ b/components/shared/ClassCard.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { dmy } from "@/lib/store";
+ import { useState } from "react";
+ import { TERM, PERIODS } from "@/lib/data";
+ import {
+@@ -284,7 +285,7 @@ export function ClassCard({
+         {s.sub && " (substitute)"}
+       </div>
+       <small>
+-        {!readOnly && `${s.on} · ${s.at} · `}
++        {!readOnly && `${dmy(s.on)} · ${s.at} · `}
+         {event ? `Venue: ${event.venue}` : `Room ${s.room}`}
+         {event?.agenda && ` · Agenda: ${event.agenda}`}
+         <br />● {s.status}
+diff --git a/components/shared/ui.tsx b/components/shared/ui.tsx
+index 61397ad..23fa888 100644
+--- a/components/shared/ui.tsx
++++ b/components/shared/ui.tsx
+@@ -1,4 +1,5 @@
+ "use client";
++import { showDates } from "@/lib/store";
+ import type { ReactNode } from "react";
+ 
+ export const Table = ({
+@@ -74,7 +75,7 @@ export const Select = ({
+   >
+     <option value="">{label}</option>
+     {options.map((o) => (
+-      <option key={o}>{o}</option>
++      <option key={o} value={o}>{showDates(o)}</option>
+     ))}
+   </select>
+ );
+diff --git a/components/teacher/TeacherCalendar.tsx b/components/teacher/TeacherCalendar.tsx
+index 00d6f4f..7e50977 100644
+--- a/components/teacher/TeacherCalendar.tsx
++++ b/components/teacher/TeacherCalendar.tsx
+@@ -1,5 +1,6 @@
+ "use client";
+ 
++import { dm } from "@/lib/store";
+ import { useState } from "react";
+ import { PERIODS, TERM } from "@/lib/data";
+ import {
+@@ -26,12 +27,7 @@ const classInfo = (program: string) => {
+ 
+ const VIEWS = ["Week", "Day", "Month", "Lab timetable"];
+ const monday = (d: string) => add(d, -((weekday(d) + 6) % 7));
+-const short = (d: string) =>
+-  new Date(d).toLocaleDateString("en-GB", {
+-    day: "numeric",
+-    month: "short",
+-    timeZone: "UTC",
+-  });
++const short = (d: string) => dm(d);
+ const shiftMonth = (d: string, n: number) =>
+   new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1 + n, 1))
+     .toISOString()
+diff --git a/lib/store.tsx b/lib/store.tsx
+index 5eec848..2c3c49c 100644
+--- a/lib/store.tsx
++++ b/lib/store.tsx
+@@ -146,7 +146,7 @@ export function validateSlotSchedule(
+       (i) => i.kind === "Holiday" && i.date === candidate.date,
+     );
+     if (holiday) {
+-      return `Cannot schedule on ${candidate.date}: University holiday (${holiday.title}).`;
++      return `Cannot schedule on ${dmy(candidate.date)}: University holiday (${holiday.title}).`;
+     }
+ 
+     const daySessions = sessions(d, candidate.date, candidate.date).filter(
+@@ -162,13 +162,13 @@ export function validateSlotSchedule(
+         existing.school === candidate.school &&
+         existing.program === candidate.program
+       ) {
+-        return `Class conflict: ${candidate.program} already has ${existing.subject} on ${candidate.date} at ${existing.at}–${existingEnd}.`;
++        return `Class conflict: ${candidate.program} already has ${existing.subject} on ${dmy(candidate.date)} at ${existing.at}–${existingEnd}.`;
+       }
+       if (existing.who === candidate.teacher) {
+-        return `Teacher conflict: ${candidate.teacher} is already teaching ${existing.subject} (${existing.program}) on ${candidate.date} at ${existing.at}–${existingEnd}.`;
++        return `Teacher conflict: ${candidate.teacher} is already teaching ${existing.subject} (${existing.program}) on ${dmy(candidate.date)} at ${existing.at}–${existingEnd}.`;
+       }
+       if (existing.room === candidate.room) {
+-        return `Slot occupied: Room ${candidate.room} is already booked for ${existing.subject} (${existing.who}) on ${candidate.date} at ${existing.at}–${existingEnd}.`;
++        return `Slot occupied: Room ${candidate.room} is already booked for ${existing.subject} (${existing.who}) on ${dmy(candidate.date)} at ${existing.at}–${existingEnd}.`;
+       }
+     }
+     return null;
+@@ -186,7 +186,7 @@ export function validateSlotSchedule(
+       !overlapsTime(candidate.start, candidate.end, existing.start, existingEnd)
+     )
+       continue;
+-    const dateTag = existing.date ? ` on ${existing.date}` : "";
++    const dateTag = existing.date ? ` on ${dmy(existing.date)}` : "";
+     if (
+       existing.school === candidate.school &&
+       existing.program === candidate.program
+@@ -293,7 +293,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+       const next: Data = structuredClone(old!);
+       fn(next);
+       next.audit.unshift({
+-        time: new Date().toLocaleString(),
++        time: new Date().toLocaleString("en-GB"),
+         by: user.name,
+         text,
+       });
+@@ -316,3 +316,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+     </Store.Provider>
+   );
+ }
++
++// Dates are stored as year-month-day. These are only for showing them.
++const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
++
++// "2027-01-12" -> "12 Jan"
++export const dm = (d: string) =>
++  d ? `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]}` : "";
++
++// "2027-01-12" -> "12 Jan 2027"
++export const dmy = (d: string) => (d ? `${dm(d)} ${d.slice(0, 4)}` : "");
++
++/** Rewrites any stored date inside a sentence. */
++export const showDates = (text: string) =>
++  text
++    .replace(/\d{4}-\d{2}-\d{2}/g, (d) => dmy(d))
++    .replace(/(\d{2})\/(\d{2})\/(\d{4})/g, (_, day, month, year) => dmy(`${year}-${month}-${day}`));

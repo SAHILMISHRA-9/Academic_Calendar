@@ -1,5 +1,6 @@
 "use client";
 
+import { dmy } from "@/lib/store";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DAYS, useStore, weekday } from "@/lib/store";
 import type { Item } from "@/lib/types";
@@ -183,6 +184,7 @@ export default function EventsPage() {
         e.title.toLowerCase().includes(q) ||
         e.info.toLowerCase().includes(q) ||
         e.date.includes(q) ||
+        dmy(e.date).includes(q) ||
         e.kind.toLowerCase().includes(q);
       return matchCategory && matchStatus && matchQuery;
     });
@@ -304,7 +306,7 @@ export default function EventsPage() {
           <p className="syl-subtitle">
             University calendar ·{" "}
             <span className="syl-mono">{events.length}</span> scheduled events
-            &amp; holidays · Today is <span className="syl-mono">{today}</span>
+            &amp; holidays · Today is <span className="syl-mono">{dmy(today)}</span>
           </p>
         </div>
         <div className="syl-header-actions">
@@ -583,7 +585,7 @@ export default function EventsPage() {
                           )}
                         </td>
                         <td>
-                          <span className="syl-mono">{item.date}</span>
+                          <span className="syl-mono">{dmy(item.date)}</span>
                           <span className="syl-subj-meta">
                             {item.weekdayLabel}
                           </span>
@@ -841,7 +843,7 @@ export default function EventsPage() {
                   Delete {deleteTarget.kind}
                 </h2>
                 <p className="syl-drawer-sub">
-                  {deleteTarget.date} · {deleteTarget.title}
+                  {dmy(deleteTarget.date)} · {deleteTarget.title}
                 </p>
               </div>
               <button
@@ -868,7 +870,7 @@ export default function EventsPage() {
               <div className="syl-detail-box">
                 Are you sure you want to remove{" "}
                 <strong>{deleteTarget.title}</strong> on{" "}
-                <span className="syl-mono">{deleteTarget.date}</span>?
+                <span className="syl-mono">{dmy(deleteTarget.date)}</span>?
               </div>
             </div>
             <footer className="syl-drawer-foot">

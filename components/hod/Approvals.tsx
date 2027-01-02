@@ -1,4 +1,5 @@
 "use client";
+import { dm } from "@/lib/store";
 import { useState } from "react";
 import type { Session } from "@/lib/types";
 
@@ -9,7 +10,7 @@ type Props = {
 };
 
 const when = (date: string, time: string) =>
-  `${new Date(date + "T00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}, ${time}`;
+  `${dm(date)}, ${time}`;
 
 const initials = (name: string) =>
   name
