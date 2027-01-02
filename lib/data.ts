@@ -117,6 +117,7 @@ export const seed: Data = {
       date: e.event_date,
       title: e.title,
       info: e.info,
+      slotId: (e as { slotId?: string }).slotId,
     })),
   ],
   records,
