@@ -15,6 +15,7 @@ import {
   useStore,
   validateSlotSchedule,
   weekday,
+  dm,
 } from "@/lib/store";
 import type { Session, Slot } from "@/lib/types";
 import { ClassCard } from "../shared/ClassCard";
@@ -412,7 +413,7 @@ export default function Timetable() {
           >
             ‹
           </button>
-          <b> Week of {week} </b>
+          <b> {dm(week)} – {dm(add(week, 5))} </b>
           <button
             onClick={() => {
               setWeek(add(week, 7));
@@ -532,7 +533,7 @@ export default function Timetable() {
                   <th key={d} className={d === today ? "today" : ""}>
                     {DAYS[weekday(d)]}
                     <br />
-                    <small>{d.slice(5)}</small>
+                    <small>{dm(d)}</small>
                   </th>
                 ))}
               </tr>
@@ -626,6 +627,7 @@ export default function Timetable() {
 
                               <span className="tt-subj">{s.subject}</span>
                               <span className="tt-prog">{classInfo(s.program).name}</span>
+
                               <span className="tt-meta">
                                 <span>{event ? `Venue: ${event.venue}` : `Room ${s.room}`}</span>
                                 {event?.agenda && <span>Agenda: {event.agenda}</span>}
