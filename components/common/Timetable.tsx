@@ -6,7 +6,9 @@ import {
   clashes,
   DAYS,
   defaultEnd,
+  fullDayItems,
   group,
+  lectureEvent,
   overlapsTime,
   sessions,
   uniq,
@@ -150,7 +152,13 @@ export default function Timetable() {
   const days =
     oneDay && week6.includes(oneDay)
       ? [oneDay]
-      : week6.filter((d, i) => isHod || i < 5 || list.some((s) => s.on === d));
+      : week6.filter(
+          (d, i) =>
+            isHod ||
+            i < 5 ||
+            list.some((s) => s.on === d) ||
+            fullDayItems(data, d).length > 0,
+        );
   const shown = list.filter((s) => days.includes(s.on));
   const bad = shown.filter((s) => campus.some((o) => clashes(s, o)));
   const booked = new Set(shown.map((s) => s.on + s.at + s.room)).size;
@@ -530,10 +538,28 @@ export default function Timetable() {
               </tr>
             </thead>
             <tbody>
-              {PERIODS.map((p) => (
+              {PERIODS.map((p,i) => (
                 <tr key={p}>
                   <th>{p}</th>
-                  {days.map((d) => {
+                                    {days.map((d) => {
+                    const dayEvents = fullDayItems(data, d);
+                    if (dayEvents.length)
+                      return i === 0 ? (
+                        <td
+                          key={d}
+                          rowSpan={PERIODS.length}
+                          className="tt-fullday"
+                        >
+                          {dayEvents.map((e) => (
+                            <div key={e.id}>
+                              {e.title}
+                              <div style={{ fontSize: 14, fontWeight: 400 }}>
+                                {e.info}
+                              </div>
+                            </div>
+                          ))}
+                        </td>
+                      ) : null;
                     const cellItems = shown.filter(
                       (s) => s.on === d && s.at === p,
                     );
@@ -572,6 +598,7 @@ export default function Timetable() {
                           const endLabel =
                             s.end && s.end > s.at ? s.end : defaultEnd(s.at);
                           const isClash = bad.includes(s);
+                          const event = lectureEvent(data, s);
                           return (
                             <button
                               key={s.key}
@@ -596,10 +623,12 @@ export default function Timetable() {
                                   <b style={{ color:  "#770c31", fontWeight: 800 }}>{classInfo(s.program).div || `${s.at}–${endLabel}`}</b>
                                 </span>
                               </span>
+
                               <span className="tt-subj">{s.subject}</span>
                               <span className="tt-prog">{classInfo(s.program).name}</span>
                               <span className="tt-meta">
-                                <span>Room {s.room}</span>
+                                <span>{event ? `Venue: ${event.venue}` : `Room ${s.room}`}</span>
+                                {event?.agenda && <span>Agenda: {event.agenda}</span>}
                                 <span>{s.who}</span>
                               </span>
                               {isClash && (
