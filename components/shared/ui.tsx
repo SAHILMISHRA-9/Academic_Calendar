@@ -1,4 +1,5 @@
 "use client";
+import { showDates } from "@/lib/store";
 import type { ReactNode } from "react";
 
 export const Table = ({
@@ -74,7 +75,7 @@ export const Select = ({
   >
     <option value="">{label}</option>
     {options.map((o) => (
-      <option key={o}>{o}</option>
+      <option key={o} value={o}>{showDates(o)}</option>
     ))}
   </select>
 );

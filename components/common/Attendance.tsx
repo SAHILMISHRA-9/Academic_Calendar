@@ -1,5 +1,6 @@
 "use client";
 
+import { dmy, showDates } from "@/lib/store";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { add, group, sessions, uniq, useStore } from "@/lib/store";
 import type { Session } from "@/lib/types";
@@ -57,8 +58,8 @@ function BreakdownCard({
             const tone = statusTone(p);
             return (
               <div className="syl-chart-row" key={k}>
-                <span className="syl-chart-key" title={k}>
-                  {k}
+                <span className="syl-chart-key" title={showDates(k)}>
+                  {showDates(k)}
                 </span>
                 <div className="syl-chart-track">
                   <div
@@ -209,8 +210,8 @@ export default function Attendance() {
         <div className="syl-title-wrap">
           <h2 className="syl-title">Attendance</h2>
           <p className="syl-subtitle">
-            {scopeLabel} · <span className="syl-mono">{from}</span> to{" "}
-            <span className="syl-mono">{to}</span>
+            {scopeLabel} · <span className="syl-mono">{dmy(from)}</span> to{" "}
+            <span className="syl-mono">{dmy(to)}</span>
           </p>
         </div>
         <div className="syl-header-actions">

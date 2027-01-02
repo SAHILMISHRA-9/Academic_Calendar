@@ -1,5 +1,6 @@
 "use client";
 
+import { showDates } from "@/lib/store";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { uniq, useStore } from "@/lib/store";
 import "../hod/Syllabus.css";
@@ -213,10 +214,10 @@ export default function AuditPage() {
       const { status, statusLabel } = parseStatus(entry.text);
       return {
         index: idx,
-        title: cleanDisplayTitle(entry.text),
+        title: showDates(cleanDisplayTitle(entry.text)),
         category,
         department,
-        date: entry.time,
+        date: showDates(entry.time),
         assignedBy: entry.by,
         assignedRole: userMaps.roleMap[entry.by] ?? "Staff",
         status,
