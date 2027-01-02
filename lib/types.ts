@@ -21,6 +21,7 @@ export type Item = {
   date: string;
   title: string;
   info: string;
+  slotId?: string;
 };
 export type Change = {
   action: "Cancel" | "Move" | "Sub";

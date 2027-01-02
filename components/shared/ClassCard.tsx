@@ -1,7 +1,14 @@
 "use client";
 import { useState } from "react";
 import { TERM, PERIODS } from "@/lib/data";
-import { clashes, sessions, useStore, weekday } from "@/lib/store";
+import {
+  clashes,
+  fullDayItems,
+  lectureEvent,
+  sessions,
+  useStore,
+  weekday,
+} from "@/lib/store";
 import type { Change, Data, Rec, Session } from "@/lib/types";
 
 // "MCA Sem I Div A" -> { name: "MCA 1st Year (Sem I)", div: "Div A" }
@@ -97,7 +104,7 @@ export function ClassCard({
           a < today ||
           a > TERM.to ||
           weekday(a) === 0 ||
-          data.items.some((i) => i.kind === "Holiday" && i.date === a)
+          fullDayItems(data, a).length > 0
         )
           return alert("Choose a working day in the term");
         if (
@@ -220,6 +227,8 @@ export function ClassCard({
     </>
   );
 
+    const event = lectureEvent(data, s);
+
   if (fancy) {
     const begins = new Date(`${s.on}T${s.at}`).getTime();
     const status =
@@ -275,7 +284,9 @@ export function ClassCard({
         {s.sub && " (substitute)"}
       </div>
       <small>
-        {!readOnly && `${s.on} · ${s.at} · `}Room {s.room}
+        {!readOnly && `${s.on} · ${s.at} · `}
+        {event ? `Venue: ${event.venue}` : `Room ${s.room}`}
+        {event?.agenda && ` · Agenda: ${event.agenda}`}
         <br />● {s.status}
         {s.total ? ` · ${s.present}/${s.total}` : ""}
         {s.request && ` · ${s.request.action} awaiting HOD`}

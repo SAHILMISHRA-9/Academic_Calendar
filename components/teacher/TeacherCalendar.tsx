@@ -2,7 +2,16 @@
 
 import { useState } from "react";
 import { PERIODS, TERM } from "@/lib/data";
-import { add, clashes, DAYS, sessions, useStore, weekday } from "@/lib/store";
+import {
+  add,
+  clashes,
+  DAYS,
+  fullDayItems,
+  lectureEvent,
+  sessions,
+  useStore,
+  weekday,
+} from "@/lib/store";
 import type { Change, Rec, Session } from "@/lib/types";
 import "../shared/TeacherCalendar.css";
 
@@ -122,7 +131,7 @@ export default function TeacherCalendar() {
         form.date < TERM.from ||
         form.date > TERM.to ||
         weekday(form.date) === 0 ||
-        holiday(form.date).some((i) => i.kind === "Holiday")
+        fullDayItems(data, form.date).length > 0
       )
         return fail("Choose a working day within the term.");
       if (`${form.date}T${form.start}` <= stamp)
@@ -166,12 +175,31 @@ export default function TeacherCalendar() {
       if (status === "Completed") return open(s, "Done");
       save(s, status, { status });
     };
+    const event = lectureEvent(data, s);
     return (
-      <article key={s.key} className={`tc-card ${s.type === "Lab" ? "lab" : ""} ${clash(s) ? "clash" : ""}`}>
-        <div className="tc-head-row"><b className="tc-type">{s.type}</b>{clash(s) && <b className="tc-warn">⚠ Clash</b>}<b style={{ color:  "#770c31", fontWeight: 800 }}>{classInfo(s.program).div || s.at}</b></div>
-        <h4>{s.subject}</h4>
+      <article
+        key={s.key}
+        className={`tc-card ${s.type === "Lab" ? "lab" : ""} ${clash(s) ? "clash" : ""}`}
+      >
+        <div className="tc-head-row">
+          <b className="tc-type">{s.type}</b>
+          {clash(s) ? <b className="tc-warn">⚠ Clash</b> : <time>{s.at}</time>}
+          {classInfo(s.program).div && (
+            <b style={{ color: "#770c31", fontWeight: 800 }}>
+              {classInfo(s.program).div}
+            </b>
+          )}
+        </div>
+        <h4>{event?.title ?? s.subject}</h4>
         <p>{classInfo(s.program).name}</p>
-        <p>📍 Room {s.room}</p>
+        {event ? (
+          <>
+            <p>📌 Venue: {event.venue}</p>
+            {event.agenda && <p>Agenda: {event.agenda}</p>}
+          </>
+        ) : (
+          <p>📍 Room {s.room}</p>
+        )}
         <p>👤 {s.who}</p>
         <div className="tc-foot">
           <span className={`tc-status ${label.replace(" ", "")}`}>{label}</span>
@@ -359,7 +387,7 @@ export default function TeacherCalendar() {
               gridTemplateColumns: `100px repeat(${days.length}, minmax(${view === "Day" ? 240 : 190}px, 1fr))`,
             }}
           >
-            <div className="tc-head">Period</div>
+                        <div className="tc-head">Period</div>
             {days.map((d) => (
               <div
                 key={d}
@@ -367,11 +395,13 @@ export default function TeacherCalendar() {
               >
                 {DAYS[weekday(d)]}{" "}
                 <small>{d === today ? "Today" : short(d)}</small>
-                {holiday(d).map((i) => (
-                  <span key={i.id} className="tc-tag">
-                    {i.title}
-                  </span>
-                ))}
+                {holiday(d)
+                  .filter((i) => !i.slotId && !fullDayItems(data, d).includes(i))
+                  .map((i) => (
+                    <span key={i.id} className="tc-tag">
+                      {i.title}
+                    </span>
+                  ))}
               </div>
             ))}
             {PERIODS.map((p, i) => [
@@ -379,18 +409,36 @@ export default function TeacherCalendar() {
                 <b>Period {i + 1}</b>
                 <small>{p}</small>
               </div>,
-              ...days.map((d) => (
-                <div
-                  key={p + d}
-                  className={d === today ? "tc-cell tc-now" : "tc-cell"}
-                >
-                  {shown
-                    .filter(
-                      (s) => s.on === d && s.at.slice(0, 2) === p.slice(0, 2),
-                    )
-                    .map(card)}
-                </div>
-              )),
+              ...days.map((d) => {
+                const events = fullDayItems(data, d);
+                if (events.length)
+                  return i === 0 ? (
+                    <div
+                      key={p + d}
+                      className="tc-cell tc-fullday"
+                      style={{ gridRow: `span ${PERIODS.length}` }}
+                    >
+                      {events.map((e) => (
+                        <div key={e.id}>
+                          <strong>{e.title}</strong>
+                          <div style={{ fontSize: 14 }}>{e.info}</div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null;
+                return (
+                  <div
+                    key={p + d}
+                    className={d === today ? "tc-cell tc-now" : "tc-cell"}
+                  >
+                    {shown
+                      .filter(
+                        (s) => s.on === d && s.at.slice(0, 2) === p.slice(0, 2),
+                      )
+                      .map(card)}
+                  </div>
+                );
+              }),
             ])}
           </div>
         )}
